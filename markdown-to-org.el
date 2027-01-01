@@ -327,6 +327,23 @@ stars cannot be mistaken for Markdown emphasis."
       (advice-remove 'yank #'markdown-to-org--smart-yank-advice)
       (advice-remove 'yank-pop #'markdown-to-org--smart-yank-advice))))
 
-(provide 'markdown-to-org)
+;;;###autoload
+(defun markdown-to-org--convert-buffer (&optional buffer rename)
+  "Convert BUFFER into org in place, replacing the contents of
+  BUFFER. If BUFFER is not specified as an argument, convert the current
+  buffer. Also optionally RENAME the file to end with `.org'"
+  (interactive)
+  (with-current-buffer (or buffer (current-buffer))
+    (let ((conversion-text (buffer-string)))
+      (kill-region (point-min) (point-max))
+      (insert (markdown-to-org--convert-markdown conversion-text)))
+    (when (and rename (buffer-file-name))
+      (let* ((old-name (buffer-file-name))
+             (new-name (concat (file-name-sans-extension old-name) ".org")))
+        (rename-file old-name new-name)
+        (set-visited-file-name new-name)
+        )))
+  )
 
+(provide 'markdown-to-org)
 ;;; markdown-to-org.el ends here
